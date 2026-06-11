@@ -35,6 +35,7 @@ export const BoundaryPresetPanel: React.FC = () => {
   const [expanded, setExpanded] = useState(false);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [presetName, setPresetName] = useState('');
+  const [saveBcType, setSaveBcType] = useState<BoundaryConditions['type']>(boundaryConditions.type);
   const [warningPreset, setWarningPreset] = useState<BoundaryPreset | null>(null);
   const [applyingId, setApplyingId] = useState<string | null>(null);
 
@@ -44,7 +45,7 @@ export const BoundaryPresetPanel: React.FC = () => {
     const preset: BoundaryPreset = {
       id: `bp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       name: presetName.trim(),
-      boundaryConditions: { ...boundaryConditions },
+      boundaryConditions: { ...boundaryConditions, type: saveBcType },
       createdAt: Date.now(),
       lastUsedAt: null,
       refExperimentIds: [],
@@ -75,20 +76,22 @@ export const BoundaryPresetPanel: React.FC = () => {
 
     setBoundaryConditions(preset.boundaryConditions);
 
-    const currentExpId = currentExperimentId || `exp_${Date.now()}`;
-    const currentExp = experiments.find((e) => e.id === currentExperimentId);
-    const experimentName = currentExp?.name || '未命名实验';
-
-    const existingIds = preset.refExperimentIds || [];
-    const updatedIds = existingIds.includes(currentExpId)
-      ? existingIds
-      : [...existingIds, currentExpId];
-
     const partial: Partial<BoundaryPreset> = {
       lastUsedAt: Date.now(),
-      refExperimentIds: updatedIds,
-      lastUsedExperimentName: experimentName,
     };
+
+    if (currentExperimentId) {
+      const currentExp = experiments.find((e) => e.id === currentExperimentId);
+      const experimentName = currentExp?.name || '未命名实验';
+
+      const existingIds = preset.refExperimentIds || [];
+      const updatedIds = existingIds.includes(currentExperimentId)
+        ? existingIds
+        : [...existingIds, currentExperimentId];
+
+      partial.refExperimentIds = updatedIds;
+      partial.lastUsedExperimentName = experimentName;
+    }
 
     try {
       await api.boundaryPresets.update(preset.id, partial);
@@ -141,7 +144,7 @@ export const BoundaryPresetPanel: React.FC = () => {
         <div className="space-y-3">
           <div className="flex gap-2">
             <button
-              onClick={() => setShowSaveDialog(true)}
+              onClick={() => { setSaveBcType(boundaryConditions.type); setShowSaveDialog(true); }}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 rounded-lg text-xs font-medium transition-all border border-amber-500/30"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -182,9 +185,17 @@ export const BoundaryPresetPanel: React.FC = () => {
                   <span>左: {boundaryConditions.left}°C</span>
                   <span>右: {boundaryConditions.right}°C</span>
                 </div>
-                <div>
-                  类型: {TYPE_LABELS[boundaryConditions.type]}
-                </div>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs text-slate-400">边界类型</span>
+                <select
+                  value={saveBcType}
+                  onChange={(e) => setSaveBcType(e.target.value as BoundaryConditions['type'])}
+                  className="w-full px-2 py-1.5 bg-slate-900 border border-slate-600 rounded-md text-slate-100 text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                >
+                  <option value="dirichlet">Dirichlet (定温)</option>
+                  <option value="neumann">Neumann (绝热)</option>
+                </select>
               </div>
               <button
                 onClick={handleSave}
