@@ -8,6 +8,7 @@ import type {
   TemperatureSnapshot,
   ExperimentResult,
   SimulationMode,
+  BoundaryPreset,
 } from '@shared/types';
 
 interface SimulationState {
@@ -34,6 +35,7 @@ interface SimulationState {
   snapshots: TemperatureSnapshot[];
   experiments: ExperimentConfig[];
   favorites: ExperimentResult[];
+  boundaryPresets: BoundaryPreset[];
   
   currentExperimentId: string | null;
   hoveredCell: { x: number; y: number } | null;
@@ -66,6 +68,10 @@ interface SimulationState {
   removeSnapshot: (id: string) => void;
   setExperiments: (experiments: ExperimentConfig[]) => void;
   setFavorites: (favorites: ExperimentResult[]) => void;
+  setBoundaryPresets: (presets: BoundaryPreset[]) => void;
+  addBoundaryPreset: (preset: BoundaryPreset) => void;
+  updateBoundaryPreset: (id: string, partial: Partial<BoundaryPreset>) => void;
+  removeBoundaryPreset: (id: string) => void;
   setCurrentExperimentId: (id: string | null) => void;
   setHoveredCell: (cell: { x: number; y: number } | null) => void;
   
@@ -118,6 +124,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   snapshots: [],
   experiments: [],
   favorites: [],
+  boundaryPresets: [],
   
   currentExperimentId: null,
   hoveredCell: null,
@@ -179,6 +186,21 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
     })),
   setExperiments: (experiments) => set({ experiments }),
   setFavorites: (favorites) => set({ favorites }),
+  setBoundaryPresets: (presets) => set({ boundaryPresets: presets }),
+  addBoundaryPreset: (preset) =>
+    set((state) => ({
+      boundaryPresets: [...state.boundaryPresets, preset],
+    })),
+  updateBoundaryPreset: (id, partial) =>
+    set((state) => ({
+      boundaryPresets: state.boundaryPresets.map((p) =>
+        p.id === id ? { ...p, ...partial } : p
+      ),
+    })),
+  removeBoundaryPreset: (id) =>
+    set((state) => ({
+      boundaryPresets: state.boundaryPresets.filter((p) => p.id !== id),
+    })),
   setCurrentExperimentId: (id) => set({ currentExperimentId: id }),
   setHoveredCell: (cell) => set({ hoveredCell: cell }),
   

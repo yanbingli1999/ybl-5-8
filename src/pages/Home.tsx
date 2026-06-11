@@ -13,6 +13,7 @@ export default function Home() {
     setMaterials,
     setExperiments,
     setFavorites,
+    setBoundaryPresets,
     setSnapshots,
     currentExperimentId,
   } = useSimulationStore();
@@ -20,22 +21,24 @@ export default function Home() {
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        const [materials, experiments, favorites] = await Promise.all([
+        const [materials, experiments, favorites, boundaryPresets] = await Promise.all([
           api.materials.getAll(),
           api.experiments.getAll(),
           api.favorites.getAll(),
+          api.boundaryPresets.getAll(),
         ]);
         
         setMaterials(materials);
         setExperiments(experiments);
         setFavorites(favorites);
+        setBoundaryPresets(boundaryPresets);
       } catch (error) {
         console.error('加载初始数据失败:', error);
       }
     };
 
     loadInitialData();
-  }, [setMaterials, setExperiments, setFavorites]);
+  }, [setMaterials, setExperiments, setFavorites, setBoundaryPresets]);
 
   useEffect(() => {
     if (currentExperimentId) {

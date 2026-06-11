@@ -1,6 +1,7 @@
 import React from 'react';
 import { Grid, Thermometer, Flame, Settings, Gauge, Square } from 'lucide-react';
 import useSimulationStore from '../store/useSimulationStore';
+import BoundaryPresetPanel from './BoundaryPresetPanel';
 
 export const ConfigPanel: React.FC = () => {
   const {
@@ -117,6 +118,8 @@ export const ConfigPanel: React.FC = () => {
             ))}
           </div>
         </div>
+
+        <BoundaryPresetPanel />
 
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-slate-300 flex items-center gap-2">

@@ -3,6 +3,7 @@ import type {
   ExperimentConfig,
   TemperatureSnapshot,
   ExperimentResult,
+  BoundaryPreset,
 } from '@shared/types';
 
 interface ApiResponse<T> {
@@ -95,11 +96,31 @@ export const favoritesApi = {
     }),
 };
 
+export const boundaryPresetsApi = {
+  getAll: () => request<BoundaryPreset[]>('/boundary-presets'),
+  get: (id: string) => request<BoundaryPreset>(`/boundary-presets/${id}`),
+  create: (preset: BoundaryPreset) =>
+    request<BoundaryPreset>('/boundary-presets', {
+      method: 'POST',
+      body: JSON.stringify(preset),
+    }),
+  update: (id: string, preset: Partial<BoundaryPreset>) =>
+    request<BoundaryPreset>(`/boundary-presets/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(preset),
+    }),
+  delete: (id: string) =>
+    request<void>(`/boundary-presets/${id}`, {
+      method: 'DELETE',
+    }),
+};
+
 export const api = {
   materials: materialsApi,
   experiments: experimentsApi,
   snapshots: snapshotsApi,
   favorites: favoritesApi,
+  boundaryPresets: boundaryPresetsApi,
 };
 
 export default api;

@@ -55,4 +55,14 @@ export interface ExperimentResult {
   completedAt: number;
 }
 
+export interface BoundaryPreset {
+  id: string;
+  name: string;
+  boundaryConditions: BoundaryConditions;
+  createdAt: number;
+  lastUsedAt: number | null;
+  refExperimentIds: string[];
+  lastUsedExperimentName: string | null;
+}
+
 export type SimulationMode = 'idle' | 'running' | 'paused' | 'finished';
